@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace MyCompany.MinimalApi.Middlewares;
 
@@ -17,33 +18,37 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        // The client disconnected: nothing to send back, and it is not a server error.
         if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
         {
             return true;
         }
 
-        var isBadRequest = exception is BadHttpRequestException;
-
-        if (isBadRequest)
+        var (status, detail) = exception switch
         {
-            _logger.LogWarning(exception, "Bad request on {Path}", httpContext.Request.Path);
+            BadHttpRequestException bad => (bad.StatusCode, bad.Message),
+            _ => (StatusCodes.Status500InternalServerError,
+                  "An unexpected error occurred on the server.")
+        };
+
+        if (status >= StatusCodes.Status500InternalServerError)
+        {
+            _logger.LogError(exception, "Unhandled exception on {Path}", httpContext.Request.Path);
         }
         else
         {
-            _logger.LogError(exception, "Unhandled exception on {Path}", httpContext.Request.Path);
+            _logger.LogWarning(exception, "Client error {Status} on {Path}", status, httpContext.Request.Path);
         }
 
         var problemDetails = new ProblemDetails
         {
-            Status = isBadRequest ? StatusCodes.Status400BadRequest : StatusCodes.Status500InternalServerError,
-            Title = isBadRequest ? "Bad Request" : "Server Error",
-            Detail = isBadRequest ? exception.Message : "An unexpected error occurred on the server.",
+            Status = status,
+            Title = ReasonPhrases.GetReasonPhrase(status),
+            Detail = detail,
             Instance = httpContext.Request.Path
         };
         problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
 
-        httpContext.Response.StatusCode = problemDetails.Status.Value;
+        httpContext.Response.StatusCode = status;
 
         await httpContext.Response.WriteAsJsonAsync(
             problemDetails,
