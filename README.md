@@ -37,7 +37,7 @@ dotnet new my-minimal-api -n ShopApp
 From NuGet (the current release is a prerelease, so the version is required):
 
 ```
-dotnet new install AnsElgyar.Templates::0.1.0-beta
+dotnet new install AnsElgyar.Templates@0.1.1-beta
 ```
 
 From source:
@@ -280,8 +280,8 @@ Releases are published to NuGet automatically by GitHub Actions using [Trusted P
 2. Commit and push to `main`.
 3. Tag and push the tag:
    ```
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.1.1-beta
+   git push origin v0.1.1-beta
    ```
 4. The `publish` workflow packs the template, generates a project from the package, builds and tests it, then pushes the package to nuget.org.
 
@@ -308,7 +308,7 @@ dotnet new uninstall AnsElgyar.Templates
 | `Unable to locate a Local Database Runtime installation` | LocalDB is not installed. Install it, or override the connection string (see [Database](#database)). |
 | App stops at startup with a `Jwt:Key` or `EncryptionSettings:Key` message | The key is missing or invalid. Set it with user secrets or an environment variable. |
 | `dotnet build` cannot find `Shop_App.csproj` | The project name contained a hyphen. Use letters, digits and dots only. |
-| `dotnet new install AnsElgyar.Templates` finds nothing | The release is a prerelease. Add the version: `AnsElgyar.Templates::0.1.0-beta`. |
+| `dotnet new install AnsElgyar.Templates` finds nothing | The release is a prerelease. Add the version: `AnsElgyar.Templates@0.1.1-beta`. |
 | Template not found after install | Run `dotnet new list my-minimal-api`. If empty, check that `.template.config/template.json` is valid JSON. |
 | `MyCompany` still appears in a generated project | Search the output for it and make sure that file uses exactly `MyCompany.MinimalApi`. |
 | Changes to the template are not applied | Uninstall, reinstall, then run `dotnet new --debug:reinit`. |
@@ -335,3 +335,4 @@ For bigger changes, please open an issue first so we can discuss the idea.
 Created by [AnsElgyarDev](https://github.com/AnsElgyarDev).
 
 If this template saved you time, a star on the repository is appreciated.
+
